@@ -30,3 +30,10 @@ Use `claude-codex-pipeline` as the default path for coding tasks. Fall back to d
 ## Working directory
 
 `/Users/saman/Documents/personal/viralo/company/dev-general/saman/src/viralo`
+
+## Desktop runtime decisions (2026-10-16)
+
+- Continue the existing Electron/React and Python service architecture; all services run on loopback without Docker. PostgreSQL, Redis, RabbitMQ, and Celery remain required for existing migrations and task routing.
+- User-selected GGUF and whisper.cpp models run locally; desktop mode does not fall back to cloud LLM APIs.
+- Keep native state and credentials across restarts; generate a WebSub secret because platform startup requires it. Local WebSub callbacks cannot be reached by remote subscription hubs.
+- The Linux, macOS, and Windows installers are build targets only. Native binary staging and clean-machine validation remain prerequisites; no standalone installer has been verified.

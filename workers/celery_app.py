@@ -10,7 +10,10 @@ REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
 # Core/beat image has no numpy/cv2/av. Skip heavy modules for beat AND for the
 # inline schedule worker (-Q viralo.post.schedule) that shares that image.
 _argv = " ".join(sys.argv)
-_is_light = "beat" in sys.argv or "viralo.post.schedule" in _argv
+# A desktop worker consumes all queues, including schedule. It must register video tasks.
+_is_light = "beat" in sys.argv or (
+    "viralo.post.schedule" in _argv and os.getenv("VIRALO_DESKTOP") != "1"
+)
 
 _include = [
     "workers.tasks.post",

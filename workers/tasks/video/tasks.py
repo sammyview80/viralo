@@ -1425,7 +1425,7 @@ def refresh_youtube_cookies(self) -> dict:
         # success. Otherwise concurrent download readers see a half-written file
         # ("does not look like a Netscape format cookies file").
         import tempfile as _tf
-        tmp = _tf.NamedTemporaryFile(suffix=".txt", delete=False, dir="/var/lib/yt", prefix=".warm-")
+        tmp = _tf.NamedTemporaryFile(suffix=".txt", delete=False, dir=str(Path(path).parent), prefix=".warm-")
         tmp.write(Path(path).read_bytes())
         tmp.close()
         # --simulate: no download, just a metadata request that refreshes the session.

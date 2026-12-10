@@ -209,7 +209,7 @@ def _cookies_flags(unique: bool = False) -> list[str]:
         if not src_path:
             return []
         import tempfile as _tf
-        tmp = _tf.NamedTemporaryFile(suffix=".txt", delete=False, dir="/tmp", prefix="yt-cookies-")
+        tmp = _tf.NamedTemporaryFile(suffix=".txt", delete=False, prefix="yt-cookies-")
         tmp.write(Path(src_path).read_bytes())
         tmp.close()
         return ["--cookies", tmp.name]

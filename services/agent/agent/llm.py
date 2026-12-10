@@ -14,6 +14,8 @@ def get_llm(llm_provider: str | None = None, llm_api_key_enc: str | None = None,
     When called with no arguments — use the global free-tier fallback hierarchy:
       Groq → Cloudflare AI → Cerebras → OpenRouter → SambaNova → Groq-small
     """
+    if os.getenv("VIRALO_DESKTOP") == "1":
+        return get_llm_with_fallback()
     if not llm_provider and not llm_api_key_enc and not llm_model:
         return get_llm_with_fallback()
 
@@ -70,7 +72,8 @@ def get_llm_with_fallback() -> BaseChatModel:
             continue
 
         model = p["model_large"]
-        if not _probe(api_key, base_url, model, p["json_mode"]):
+        if not _probe(api_key, base_url, model, p["json_mode"],
+                      timeout=90.0 if p["name"] == "local" else 8.0):
             log.warning(f"[LLM-agent] {p['name']} probe failed — skipping")
             continue
 
@@ -84,6 +87,8 @@ def get_llm_with_fallback() -> BaseChatModel:
             continue
 
     if not models:
+        if os.getenv("VIRALO_DESKTOP") == "1":
+            raise RuntimeError("Local AI unavailable. Select a GGUF model in Viralo Desktop settings.")
         raise RuntimeError("All free LLM providers unavailable for agent. Check API keys and quotas.")
 
     if len(models) == 1:
@@ -109,6 +114,7 @@ def _build_langchain_model(name: str, api_key: str, base_url: str, model: str) -
         api_key=api_key,
         base_url=base_url,
         streaming=True,
+        request_timeout=600 if name == "local" else None,
     )
 
 

@@ -231,6 +231,20 @@ def _load_config() -> dict:
 
 def _get_providers() -> list[dict]:
     """Build full provider list at call time. Priority from config/llm.xml, then LLM_PROVIDER_PRIORITY env."""
+    if os.getenv("VIRALO_DESKTOP") == "1":
+        # Desktop mode must never silently send private video content to cloud LLMs.
+        model = os.getenv("VIRALO_LOCAL_MODEL", "")
+        if not model:
+            return []
+        return [{
+            "name": "local",
+            "env_key": "VIRALO_LOCAL_LLM_KEY",
+            "_api_key_override": "local",
+            "base_url": os.getenv("VIRALO_LOCAL_LLM_URL", "http://127.0.0.1:8080/v1"),
+            "model_large": model,
+            "model_small": model,
+            "json_mode": True,
+        }]
     xml_cfg = _load_config()
     disabled = xml_cfg["disabled"]
 
@@ -305,7 +319,8 @@ def _probe_cached(name: str, api_key: str, base_url: str, model: str, json_mode:
                     log.debug(f"[LLM] {name}: cached DEAD (skip)")
                 return alive
 
-    result = _probe(api_key, base_url, model, json_mode, azure=azure)
+    result = _probe(api_key, base_url, model, json_mode,
+                    timeout=90.0 if name == "local" else 8.0, azure=azure)
     ttl = _PROBE_CACHE_LIVE_TTL if result else _PROBE_CACHE_DEAD_TTL
     with _probe_cache_lock:
         _probe_cache[name] = (result, now + ttl)
@@ -485,7 +500,8 @@ def call_llm_json(
             attempts.append(f"{name}:probe-fail")
             continue
 
-        client = _make_client(api_key, base_url, azure=is_azure)
+        client = _make_client(api_key, base_url, timeout=600.0 if name == "local" else 15.0,
+                              azure=is_azure)
         log.info(f"[LLM] Active provider: {name} / {model}")
         if notify:
             try:

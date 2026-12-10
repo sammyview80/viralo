@@ -1,0 +1,40 @@
+{
+  "name": "viralo-desktop",
+  "version": "0.1.0",
+  "description": "Viralo video workspace with local desktop services",
+  "author": "Viralo <support@viralo.com>",
+  "homepage": "https://github.com/sammyview80/viralo",
+  "desktopName": "viralo-desktop",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:frontend": "node scripts/build-frontend.cjs",
+    "test": "node --test test/*.test.cjs",
+    "package": "npm run build:frontend && node scripts/preflight.cjs && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "tech.viralo.desktop",
+    "productName": "Viralo",
+    "afterPack": "scripts/set-linux-sandbox.cjs",
+    "icon": "icon.png",
+    "files": ["main.cjs", "gateway.cjs", "runtime.cjs", "icon.png", "package.json"],
+    "extraResources": [
+      { "from": "vendor", "to": "runtime" },
+      { "from": "../frontend/dist", "to": "frontend" },
+      { "from": "../shared", "to": "source/shared" },
+      { "from": "../services", "to": "source/services" },
+      { "from": "../workers", "to": "source/workers" },
+      { "from": "../migrations", "to": "source/migrations" },
+      { "from": "../config", "to": "source/config" },
+      { "from": "../alembic.ini", "to": "source/alembic.ini" }
+    ],
+    "linux": { "target": "deb", "category": "AudioVideo", "syncDesktopName": true },
+    "mac": { "target": "dmg" },
+    "win": { "target": "nsis" }
+  }
+}
