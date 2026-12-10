@@ -82,6 +82,8 @@ media/
 .worktrees/
 skills-lock.json
 yt-cookies.txt
+desktop/vendor/*/
+desktop/dist/
 AGENTS.md
 .env.bak
 .gemini

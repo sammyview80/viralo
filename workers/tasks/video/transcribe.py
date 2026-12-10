@@ -230,6 +230,14 @@ def _transcribe(source_path: str, duration: float, language: str = "auto",
     translate_to_english: when the detected spoken language is not English (Hindi,
     Nepali, Chinese, ...), re-run the audio through Whisper's translate task so
     burned captions are always English."""
+    if os.getenv("VIRALO_DESKTOP") == "1":
+        if not os.getenv("VIRALO_WHISPER_MODEL"):
+            logging.warning("[Whisper] No local speech model chosen; select one in Viralo Desktop")
+            return [], ""
+        from workers.local_asr import transcribe
+        tokens, detected_language = transcribe(source_path, language, translate_to_english)
+        return [WordTimestamp(word=word, start=start, end=end) for word, start, end in tokens], detected_language
+
     from groq import Groq, RateLimitError as GroqRateLimitError
 
     groq_keys: list[str] = []

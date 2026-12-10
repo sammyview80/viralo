@@ -17,13 +17,14 @@ def _extract_scene_frames(
     source_path: str,
     duration: float,
     n_frames: int = 12,
-    tmp_dir: str = "/tmp/viralo-video",
+    tmp_dir: str | None = None,
 ) -> list[SceneFrame]:
     """
     Extract n_frames evenly-spaced keyframes from source_path.
     Returns SceneFrame list with local paths; returns [] on any error.
     """
     import av
+    tmp_dir = tmp_dir or os.getenv("VIDEO_TEMP_DIR", "/tmp/viralo-video")
     try:
         Path(tmp_dir).mkdir(parents=True, exist_ok=True)
         if duration <= 0 or n_frames <= 0:

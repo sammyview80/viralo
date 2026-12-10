@@ -470,7 +470,7 @@ async def upload_video(
     if task_config.get("auto_publish_config"):
         task_config["auto_publish_config"]["notification_user_id"] = token.sub
 
-    tmp_dir = Path(f"/tmp/viralo-video/{video_id}")
+    tmp_dir = Path(os.getenv("VIDEO_TEMP_DIR", "/tmp/viralo-video")) / str(video_id)
     tmp_dir.mkdir(parents=True, exist_ok=True)
     safe_name = Path(file.filename).name if file.filename else "upload.mp4"
     tmp_path = str(tmp_dir / safe_name)
@@ -1575,7 +1575,7 @@ async def retry_clip_upload(
 
     # Re-dispatch upload task — safe path: tenant_id and clip_id are validated UUIDs
     safe_tid = str(uuid.UUID(str(token.tenant_id)))  # reject non-UUID tenant_id
-    clip_path = str(Path("/tmp/viralo-video") / safe_tid / f"clip_{clip_id}.mp4")
+    clip_path = str(Path(os.getenv("VIDEO_TEMP_DIR", "/tmp/viralo-video")) / safe_tid / f"clip_{clip_id}.mp4")
     job_id = str(clip.video_id)
     celery_app = _get_celery()
     celery_app.send_task(

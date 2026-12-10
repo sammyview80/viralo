@@ -10,12 +10,15 @@ import { cn } from "@/lib/utils";
 import { platformApi, SocialAccount } from "@/lib/api";
 
 /* ─── env / redirect ─── */
-const YOUTUBE_CLIENT_ID = import.meta.env.VITE_YOUTUBE_CLIENT_ID ?? "";
-const IG_CLIENT_ID      = import.meta.env.VITE_IG_CLIENT_ID ?? "";
-const TIKTOK_KEY        = import.meta.env.VITE_TIKTOK_KEY ?? "";
-const TWITTER_KEY       = import.meta.env.VITE_TWITTER_KEY ?? "";
-const LI_CLIENT_ID      = import.meta.env.VITE_LI_CLIENT_ID ?? "";
-const FB_APP_ID         = import.meta.env.VITE_FB_APP_ID ?? "";
+// The desktop app supplies the user's own client ids at runtime; the web build bakes them in.
+const desktopEnv: Record<string, string> =
+  (typeof window !== "undefined" && (window as { __VIRALO_DESKTOP_ENV__?: Record<string, string> }).__VIRALO_DESKTOP_ENV__) || {};
+const YOUTUBE_CLIENT_ID = desktopEnv.VITE_YOUTUBE_CLIENT_ID ?? import.meta.env.VITE_YOUTUBE_CLIENT_ID ?? "";
+const IG_CLIENT_ID      = desktopEnv.VITE_IG_CLIENT_ID ?? import.meta.env.VITE_IG_CLIENT_ID ?? "";
+const TIKTOK_KEY        = desktopEnv.VITE_TIKTOK_KEY ?? import.meta.env.VITE_TIKTOK_KEY ?? "";
+const TWITTER_KEY       = desktopEnv.VITE_TWITTER_KEY ?? import.meta.env.VITE_TWITTER_KEY ?? "";
+const LI_CLIENT_ID      = desktopEnv.VITE_LI_CLIENT_ID ?? import.meta.env.VITE_LI_CLIENT_ID ?? "";
+const FB_APP_ID         = desktopEnv.VITE_FB_APP_ID ?? import.meta.env.VITE_FB_APP_ID ?? "";
 
 const REDIRECT = import.meta.env.VITE_OAUTH_REDIRECT
   || (typeof window !== "undefined" ? `${window.location.origin}/oauth/callback` : "");

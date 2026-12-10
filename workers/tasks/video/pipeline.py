@@ -538,6 +538,11 @@ def run_video_pipeline(tenant_id: str, video_id: str, source_path: str, job_id: 
     # (defaults baked into repair.py are only used when bounds aren't supplied).
     clips = _repair_all_clips(clips, words, topic_blocks, float(min_dur), float(max_dur))
     clips = _clamp_clip_durations(clips, min_dur, max_dur, meta.duration)
+    if not clips:
+        raise ValueError(
+            f"No clips fit this video's {meta.duration:.0f}s duration and the requested "
+            f"minimum clip length of {min_dur}s. Choose a shorter clip length or a longer video."
+        )
 
     _update_video(tenant_id, video_id, pipeline_step="scoring", pipeline_pct=55)
     _publish_progress(job_id, "scoring", 55, "processing",

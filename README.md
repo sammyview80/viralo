@@ -4,6 +4,8 @@
 
 Open-source, self-hostable, FastAPI microservices + React/Vite frontend.
 
+**Desktop experiment:** See [desktop/README.md](desktop/README.md) for the Docker-free local launcher, user-provided GGUF model support, and the remaining packaging work before it is a standalone cross-platform release.
+
 **🚀 Live demo: [app.viraloapp.tech](https://app.viraloapp.tech)** — try it before you self-host.
 
 ---
